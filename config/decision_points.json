@@ -1,0 +1,430 @@
+{
+  "goal": "高进阶稳定通关",
+  "notes": "你可以直接编辑这个文件，添加或修改决策要点。保存后重新运行 main.py 即可生效。",
+  "global": [
+    {
+      "id": "never_save_and_quit",
+      "title": "任何时候禁止保存并退出",
+      "weight": "最高",
+      "description": "绝对不要使用 save_and_quit 或 abandon_run，也不要因为怕掉血、防御不够、会死而想重开/SL。战斗里必须 play_card 打完再 end_turn；非战斗界面用当前合法操作正常推进。"
+    },
+    {
+      "id": "ascension_awareness",
+      "title": "进阶意识",
+      "weight": "高",
+      "description": "进阶越高，敌人伤害和惩罚越狠。路线要更保守，精英和事件风险要更谨慎评估。"
+    },
+    {
+      "id": "deck_building_curve",
+      "title": "卡组构筑节奏",
+      "weight": "高",
+      "description": "本局前3个房间（按 floor 或已完成的战斗房间数判断）优先拿攻击牌，补充伤害能力；之后要平衡攻击牌和防御牌的浓度，避免偏科。"
+    },
+    {
+      "id": "survival_card_dataset",
+      "title": "选牌参考卡牌数据集",
+      "weight": "高",
+      "description": "战斗奖励/商店/事件拿牌时，参考 card_survival_meta（来自 STS2 cards.json）：survival_score 与 survival_tier 越高，通常越利于生存与续航。低血时优先格挡/抽牌/加费，健康时可兼顾伤害。"
+    },
+    {
+      "id": "draw_energy_synergy",
+      "title": "抽牌与加费联动",
+      "weight": "高",
+      "description": "从一层中期开始（大约第8层以后，或一层后半段），奖励/商店选牌时：如果构筑里已有抽牌手段，优先拿抽牌牌；如果抽牌已经较多，优先拿加费（能量）牌，让抽到的牌能打得出来。"
+    },
+    {
+      "id": "rich_go_shop",
+      "title": "有钱了就去商店",
+      "weight": "高",
+        "description": "金币超过 230 时，地图规划应显著提升商店节点权重（≥300 时商店几乎与问号同级）；火堆数量仍是路线核心指标。进商店后优先购买关键遗物，不要因为省钱错过质变遗物。"
+    }
+  ],
+  "by_screen": {
+    "MAIN_MENU": [
+      {
+        "id": "continue_or_new",
+        "title": "继续或开新局",
+        "weight": "最高",
+        "description": "有未完成对局时优先 continue_run；否则 open_character_select 开始新局。"
+      }
+    ],
+    "MODAL": [
+      {
+        "id": "clear_modal_first",
+        "title": "先处理弹窗",
+        "weight": "最高",
+        "description": "任何弹窗都必须先 confirm_modal 或 dismiss_modal，再执行其它操作。"
+      }
+    ],
+    "CHARACTER_SELECT": [
+      {
+        "id": "pick_character",
+        "title": "选择角色",
+        "weight": "最高",
+        "description": "用 select_character 选择角色（option_index 从 0 开始，选已解锁角色）。"
+      },
+      {
+        "id": "ascension_target",
+        "title": "目标进阶",
+        "weight": "高",
+        "description": "按配置把进阶调到目标等级（increase_ascension），再 embark 出发。"
+      },
+      {
+        "id": "embark_when_ready",
+        "title": "准备好就出发",
+        "weight": "最高",
+        "description": "can_embark 为 true 时立即 embark，不要停留在角色选择界面。"
+      }
+    ],
+    "COMBAT": [
+      {
+        "id": "regen_potion_turn_one",
+        "title": "第一回合开局药水",
+        "weight": "最高",
+        "description": "程序会在回合开始时自动处理开局药水：Boss/精英优先再生药；Boss 可用其他非肌肉/非速度增益药。肌肉药水、速度药水不在开局自动喝，改在出牌前按缺口使用。普通小怪默认保留药水（仅失血≥25 时可能用再生药）。你无需在 turn_plan 里重复安排这些药水。"
+      },
+      {
+        "id": "muscle_speed_potion_before_cards",
+        "title": "肌肉/速度药水出牌前使用",
+        "weight": "高",
+        "description": "程序在 play_card 前自动判断：差一点伤害无法斩杀（≤14点缺口）且即将打出首张攻击牌时，先喝肌肉药水；预计受伤仍较高且即将打出格挡牌时，先喝速度药水。不要在 turn_plan 里手动安排这两种药水。"
+      },
+      {
+        "id": "play_cards_then_end_turn",
+        "title": "最高优先：出牌然后结束回合",
+        "weight": "最高",
+        "description": "战斗回合第一要务：用当前能量尽量打出可出的牌，然后 end_turn。普通小怪 defense_priority=high（预计受伤≥3 或致死风险）时优先格挡。精英/Boss defense_priority=moderate：不能只防不输出，预计受伤≥8 或致死/setup 风险时适度防御，权重低于小怪。禁止 save_and_quit / abandon_run。只有「本回合能斩杀」与本条同级最高优先。"
+      },
+      {
+        "id": "never_save_in_combat",
+        "title": "战斗禁止保存退出",
+        "weight": "最高",
+        "description": "战斗中绝对不要 save_and_quit 或 abandon_run。就算 end_turn 后会死、防御不完美、预计掉很多血，也必须 play_card 打完再 end_turn。"
+      },
+      {
+        "id": "read_hand_and_intent",
+        "title": "读手牌识别卡牌",
+        "weight": "高",
+        "description": "用 combat_context 识别手牌与敌人 intents。普通小怪用 defense_priority=high；精英/Boss 用 defense_priority=moderate（攻防并用）。读 next_turn_kill_projection 判断残血 setup 防守。"
+      },
+      {
+        "id": "lethal_sim_combo",
+        "title": "斩杀验算含易伤/combo",
+        "weight": "最高",
+        "description": "程序会在 combat_context.lethal_analysis 中模拟易伤(×1.5)、力量、多段攻击、连环拳、终结技、全身撞击等 combo。recommended_kill_line.can_kill=true 时 turn_plan 会优先采用该斩杀序列；AI 不要再用「裸伤害相加」误判无法斩杀或漏杀最后一只怪。"
+      },
+      {
+        "id": "lethal_last_enemy",
+        "title": "能斩杀最后一个敌人就优先斩杀",
+        "weight": "最高",
+        "description": "如果本回合可以击杀场上最后一个（或仅剩的）敌人，这是最高优先级，立即执行斩杀，不要拖延。"
+      },
+      {
+        "id": "multi_enemy_target_priority",
+        "title": "多敌人集火规则",
+        "weight": "最高",
+        "description": "场上≥2个敌人时：先读 combat_context.enemies 的 has_attack_intent、current_hp、block 与 multi_enemy_targeting。同族小队(Kin Follower/Priest)固定从左到右按 index 集火，不优先大体型 Priest。其他战斗：若本回合能击杀，优先击杀有攻击意图的敌人；若本回合无法击杀任何敌人，则集中伤害攻击血量（含格挡）最低的敌人，不要分散伤害。play_card 的 target 用 enemy_N，N=target_index。"
+      },
+      {
+        "id": "multi_enemy_aoe_reduce",
+        "title": "多敌人时 AOE 与减员",
+        "weight": "高",
+        "description": "有多敌人且手牌有 AOE 时，可先 AOE 再配合上述集火规则减员。无 AOE 时严格单目标集火，遵循 multi_enemy_target_priority。"
+      },
+      {
+        "id": "debuff_buff_first",
+        "title": "优先上 debuff 与 buff",
+        "weight": "高",
+        "description": "手牌里若有能给敌人上负面状态（虚弱、易伤、中毒、束缚等）或给自己上增益状态（力量、敏捷、Artifact、格挡增益等）的牌，且本回合打得出去，应优先于普通伤害/纯防御牌打出（在斩杀与紧急保命之后，或与它们配合）。注意：目标已有易伤时，继续挂易伤的优先级应明显下降，优先打伤害牌或补其他 debuff/buff；带伤害的易伤牌（如 Bash）仍可按攻击牌处理。"
+      },
+      {
+        "id": "high_cost_and_draw_first",
+        "title": "优先打高费牌与抽牌",
+        "weight": "高",
+        "description": "回合前期优先打出高费用牌（能量消耗高的牌尽量早打，避免后期能量不够；X 费牌按当前剩余能量计为实际费用，通常应在本回合后期打出以最大化 X 数值）和抽牌牌（先抽再规划后续出牌，提高本回合组合质量）。低费 filler 牌可放到后面补位。"
+      },
+      {
+        "id": "defense_when_no_kill",
+        "title": "无法斩杀时的战损控制",
+        "weight": "高",
+        "description": "普通小怪 defense_priority=high：无法斩杀+有攻击意图+预计受伤≥3 或致死风险时优先格挡。精英/Boss defense_priority=moderate：预计受伤≥8、致死风险或 next_turn_kill_projection 时适度防御，同时必须保持攻击输出。能斩杀时仍斩杀优先；低血避免自伤牌。"
+      },
+      {
+        "id": "elite_balanced_defense",
+        "title": "精英战适度防御",
+        "weight": "高",
+        "description": "精英不能只防御不输出（纯防打不过），但也不能无视伤害。combat_strategy.defense_priority=moderate 时：攻击与格挡并用，格挡权重低于普通小怪。残血且 next_turn_kill_projection.can_kill_next_turn=true 时可更倾向防守。"
+      },
+      {
+        "id": "early_floor_defense",
+        "title": "前3层小怪条件防御",
+        "weight": "高",
+        "description": "读 combat_strategy：floor≤3 且普通小怪且 can_kill_this_turn=false 时，仅当 has_attack_intent=true 且 expected_incoming_damage_after_block≥5 才进入 early_floor_defense_mode。能斩杀时仍斩杀优先。"
+      },
+      {
+        "id": "potion_when_defense_gap",
+        "title": "出牌后再考虑药水",
+        "weight": "低",
+        "description": "肌肉/速度药水在出牌前自动处理。end_turn 前程序还会：预计受伤超阈值或致死风险时用格挡/防御药；可斩杀/补刀时用伤害药（普通战仅斩杀）；Boss/精英失血≥20、普通战≥30 才用治疗药。"
+      },
+      {
+        "id": "kill_priority",
+        "title": "击杀顺序",
+        "weight": "高",
+        "description": "与 multi_enemy_target_priority 一致：有攻击意图的敌人优先；不能击杀时打最低血量。参考 multi_enemy_targeting.recommended_target_index。"
+      },
+      {
+        "id": "energy_efficiency",
+        "title": "能量效率",
+        "weight": "中",
+        "description": "尽量用当前能量打出可出的牌再 end_turn。不要为了算防御而空过能量；无意义操作才跳过。"
+      },
+      {
+        "id": "insatiable_sandpit_frantic_escape",
+        "title": "无厌沙虫：沙坑与狂乱逃离",
+        "weight": "最高",
+        "description": "对战无厌沙虫(The Insatiable)时，玩家身上有沙坑(Sandpit)计数，每回合减少，归零则瞬间死亡（与格挡无关）。手牌狂乱逃离(FRANTIC_ESCAPE)使沙坑+1以延缓死亡，每次打出后费用+1。读 combat_context.insatiable_sandpit_planning：沙坑≤1 时必须在 end_turn 前打出狂乱逃离（能量够则本回合越早越好）；沙坑≤2 也应高优先。本回合能击杀 Boss 仍优先斩杀。烙印等烧牌时：沙坑越少越保留狂乱逃离，沙坑≥5 或可斩杀时可消耗；它不是普通垃圾状态牌。"
+      },
+      {
+        "id": "card_order_synergy",
+        "title": "顺序依赖牌：先 setup 再 payoff",
+        "weight": "最高",
+        "description": "规划 turn_plan 时必须读 combat_context.turn_order_planning 与 hand[].dynamic_values。像踩踏(STOMP)、终结技(FINISHER)、全身撞击(BODY_SLAM)等牌，在本回合打出其他牌后费用/伤害会变化：先打攻击牌再打终结技/踩踏；先打格挡再打全身撞击；先打技能再打依赖技能计数的牌。优先参考 turn_order_planning.suggested_play_order 与 order_dependent_cards[].projected_if_optimal_order，不要过早打出 payoff 牌导致浪费伤害或费用。"
+      },
+      {
+        "id": "turn_plan",
+        "title": "整回合规划",
+        "weight": "高",
+        "description": "战斗玩家回合一次性规划完整序列：斩杀 → setup → payoff → 集火低血 → 攻击/功能/抽牌/高费 → 防御 → end_turn。小怪 defense_priority=high 优先防御；精英 defense_priority=moderate 攻防并用。必须参考 turn_order_planning 与 combat_strategy。play_card 用 card_id；多张同名加 card_index。"
+      }
+    ],
+    "MAP": [
+      {
+        "id": "map_auto_route",
+        "title": "地图由程序自动选路",
+        "weight": "最高",
+        "description": "MAP 界面由程序 choose_map_node：进层时用 map.nodes[] 规划整层到 Boss 的最优路线（火堆 RestSite 数量优先 → 钱多(≥230)时商店也很重要 → 问号 Event/Unknown → 少精英），金币跨过 180/230/300 阈值会重算路线。低血(<40)严格回避精英。"
+      },
+      {
+        "id": "choose_map_node",
+        "title": "地图选路",
+        "weight": "最高",
+        "description": "用 choose_map_node 选路，option_index 必须来自 map.available_nodes 的索引，不要编造。路线规划要看 map.nodes[] 全图连线，不要只看眼前一步。"
+      },
+      {
+        "id": "prefer_rest_event_route",
+        "title": "优先火堆多、问号多、精英少的路线",
+        "weight": "最高",
+        "description": "在 map.nodes[] 上从当前位置到 Boss 做整层动态规划：优先 RestSite（火堆）数量多的路线；金币≥230 时 Shop（商店）权重显著提升，≥300 时几乎与问号同级重要；Event/Unknown（问号）次之；Elite（精英）尽量少。低血时精英惩罚加重。"
+      },
+      {
+        "id": "shop_route_when_rich",
+        "title": "超过230金优先走商店",
+        "weight": "高",
+        "description": "金币≥230 时商店是质变机会，路线规划应积极兼顾 Shop；≥300 时更应优先走商店。不要为了省几步路错过购物；但火堆数量仍是长期生存核心，不要为商店牺牲过多 Rest。"
+      },
+      {
+        "id": "route_safety",
+        "title": "路线安全",
+        "weight": "高",
+        "description": "血量低（尤其 <20）时更要走精英少的路线；血量健康且卡组成型时，可少量接受精英换遗物，但仍优先火堆+问号结构更好的路。"
+      },
+      {
+        "id": "rest_timing",
+        "title": "朝火堆规划",
+        "weight": "中",
+        "description": "血量危险或需要升级关键牌时，选路应主动朝 Rest 节点靠拢，与「火堆多优先」原则一致。"
+      }
+    ],
+    "REWARD": [
+      {
+        "id": "reward_auto_flow",
+        "title": "战斗奖励由程序自动处理",
+        "weight": "最高",
+        "description": "REWARD 界面由程序自动处理：优先 resolve_rewards / collect_rewards_and_proceed 领取金币/药水/遗物；选牌用 choose_reward_card，烂牌或攻击饱和时 skip_reward_cards。前3层优先攻击牌；中后期按卡组缺抽牌/缺防御加权评分。"
+      },
+      {
+        "id": "claim_gold",
+        "title": "拾取金币",
+        "weight": "最高",
+        "description": "战斗奖励中的金币用 claim_reward 拾取，或用 collect_rewards_and_proceed 一键领取所有非选牌奖励。"
+      },
+      {
+        "id": "claim_potion",
+        "title": "拾取药水",
+        "weight": "高",
+        "description": "药水奖励用 claim_reward 拾取。仅当药水栏已满且正在领取奖励需要腾位时，才允许 discard_potion；战斗/地图/选牌等界面禁止丢药水，有 use_potion 时必须先用药。"
+      },
+      {
+        "id": "claim_relic",
+        "title": "拾取遗物",
+        "weight": "高",
+        "description": "遗物奖励用 claim_reward 拾取，不要漏掉战斗后掉落的遗物。"
+      },
+      {
+        "id": "pick_card_reward",
+        "title": "选择卡牌奖励",
+        "weight": "高",
+        "description": "需要选牌时用 choose_reward_card；按当前牌组联动 + 攻防平衡评分（缺抽牌/缺防御会加分，攻击饱和会减分），日志会展示每张牌的评分理由。攻击牌已偏多且三张奖励仍以攻击为主、最高评分偏低时，优先 skip_reward_cards。"
+      },
+      {
+        "id": "early_attack_cards",
+        "title": "前3个房间优先攻击牌",
+        "weight": "最高",
+        "description": "本局前3个房间时，三张奖励牌里优先选攻击牌（伤害、多段攻击等），不要先拿放血等功能性技能牌，快速建立输出能力。"
+      },
+      {
+        "id": "mid_act_balance",
+        "title": "中后期平衡攻防",
+        "weight": "高",
+        "description": "过了前3个房间后，选牌要平衡攻击和防御浓度：卡组缺防御时优先格挡牌，缺抽牌时优先抽牌牌；攻击牌≥11且格挡牌≤4时视为攻击饱和，纯攻击奖励会降分，三张都补不了短板可跳过。"
+      },
+      {
+        "id": "prioritize_draw_mid_act1",
+        "title": "一层中期起优先抽牌",
+        "weight": "高",
+        "description": "从一层中期开始，如果奖励里有抽牌手段且当前构筑抽牌偏少，优先拿抽牌牌。"
+      },
+      {
+        "id": "energy_when_draw_heavy",
+        "title": "抽牌多的时候优先加费",
+        "weight": "高",
+        "description": "如果卡组抽牌已经较多，奖励选牌时优先拿加费（能量）牌，避免抽一堆牌却打不出去。"
+      },
+      {
+        "id": "skip_bad_cards",
+        "title": "烂牌就跳",
+        "weight": "中",
+        "description": "三张牌都不契合当前构筑和上述原则时，果断跳过，不要为了拿牌而拿牌。"
+      },
+      {
+        "id": "historical_card_soft_reference",
+        "title": "历史run选牌软参考",
+        "weight": "低",
+        "description": "基于少量 run 终局牌组/组合表现，对突破、全身撞击等略加分，对与我一战!等略减分；痛击/打击/防御等起手牌不参与统计。样本少，仅作 tie-break，不覆盖构筑与生存原则。"
+      }
+    ],
+    "SHOP": [
+      {
+        "id": "shop_auto_leave",
+        "title": "商店由程序自动处理",
+        "weight": "最高",
+        "description": "进店先 open_shop_inventory；有钱且值得买就买遗物/好卡；花光或没好货时 close_shop_inventory，关闭后再 proceed 离开。进店不要立刻 proceed。"
+      },
+      {
+        "id": "shop_option_index",
+        "title": "商店购买必须带 index",
+        "weight": "最高",
+        "description": "buy_card / buy_relic / buy_potion 必须填写 option_index，对应 shop.cards/relics/potions 里商品的 index 字段。先 open_shop_inventory 看清商品再购买。"
+      },
+      {
+        "id": "key_relic_when_rich",
+        "title": "有钱买关键遗物",
+        "weight": "最高",
+        "description": "金币超过 230 或刚进商店时，优先购买关键遗物（补核心机制、提升生存或输出的质变遗物），不要因为省钱错过。"
+      },
+      {
+        "id": "early_attack_cards_shop",
+        "title": "前3个房间商店也优先攻击牌",
+        "weight": "高",
+        "description": "本局前3个房间阶段，如果商店卖攻击牌且价格合理，可以优先买攻击牌补充伤害。"
+      },
+      {
+        "id": "prioritize_draw_mid_act1_shop",
+        "title": "一层中期商店优先抽牌",
+        "weight": "高",
+        "description": "一层中期以后，商店里如果有抽牌牌且构筑需要，优先考虑购买。"
+      },
+      {
+        "id": "energy_when_draw_heavy_shop",
+        "title": "抽牌多的时候商店优先加费牌",
+        "weight": "高",
+        "description": "抽牌较多的构筑，商店里优先买加费牌，提升手牌转化率。"
+      },
+      {
+        "id": "removal_value",
+        "title": "删牌价值",
+        "weight": "中",
+        "description": "如果卡组有明显废牌，删牌往往比买一张普通牌更值，但不要因此错过关键遗物。"
+      }
+    ],
+    "EVENT": [
+      {
+        "id": "event_card_selection",
+        "title": "事件选牌：删牌与增强",
+        "weight": "最高",
+        "description": "事件触发的 CARD_SELECTION：先读 selection.kind、prompt（若含「选择2张」等多选提示，需依次选不同 index 直到选满）、cards[] 的 rules_text / dynamic_values。删牌(deck_card_select/含删/移除 prompt)：优先删 strike/defend/状态curse/重复废牌/高费低收益牌，保留过牌、加费、combo 核心牌。战斗内烧牌(combat_hand_select/含消耗/Exhaust prompt，如烙印/燃烧契约)：优先消耗负面状态诅咒、基础打击防御、低作用牌；沙坑越少越保留狂乱逃离，沙坑充裕或可斩杀时可消耗。升级/附魔(deck_upgrade_select/deck_enchant_select)：优先提升幅度大、与当前 deck 有 synergy 的牌（多段攻击、终结技、踩踏、过牌、加费、全身撞击等），不要升已够用或收益低的牌。"
+      },
+      {
+        "id": "event_auto_flow",
+        "title": "问号房由程序自动处理",
+        "weight": "最高",
+        "description": "EVENT 界面由程序 choose_event_option：解析每个选项效果并评分（非固定选第一项）。低血优先回血；升级/删牌加权；后续路线有商店时提高金币权重。日志展示评分理由；is_finished 后离开回地图。"
+      },
+      {
+        "id": "neow_blessing_priority",
+        "title": "捏奥(Neow)选择参考",
+        "weight": "最高",
+        "description": "程序已按历史 run 统计加权：优先失物盒、诅咒珍珠；谨慎金色珍珠(金币少时例外)；一层Boss后 Tezcatara 优先营养汤/大～抱抱；二层Boss后 Vakuu 优先血染玫瑰。"
+      },
+      {
+        "id": "tablet_of_truth",
+        "title": "真理石板：失血换升级要算账",
+        "weight": "最高",
+        "description": "程序已专项处理：解读会永久失去最大生命（3→6→12→24→降至1），默认优先砸碎回血或适时收手；仅血线很高且首次解读时才小幅考虑。不要连续点「继续解读」。"
+      },
+      {
+        "id": "risk_reward",
+        "title": "风险收益",
+        "weight": "高",
+        "description": "对每个事件选项，先想最坏情况能不能接受，再想最好情况值不值得。"
+      }
+    ],
+    "REST": [
+      {
+        "id": "heal_when_low_hp",
+        "title": "低血量睡觉",
+        "weight": "最高",
+        "description": "当前血量低于 20 时，优先选择 HEAL（睡觉回血），不要升级。用 choose_rest_option 选 is_enabled=true 的 HEAL 选项，然后 proceed 离开。"
+      },
+      {
+        "id": "heal_before_boss_rest",
+        "title": "Boss前最后火堆低血睡觉",
+        "weight": "最高",
+        "description": "若当前是 Boss 前最后一个火堆（到 Boss 的后续路线已无 RestSite）：必须选 HEAL 睡觉回满血，不要 SMITH 升级。血量 < 50 的其他火堆也优先 HEAL。"
+      },
+      {
+        "id": "first_rest_upgrade_attack",
+        "title": "第一个火堆升级攻击牌",
+        "weight": "最高",
+        "description": "若判断为本局第一个休息点（通常一层较早、尚未用过 SMITH 升级），且血量≥20：优先选 SMITH（锻造），用 select_deck_card 升级提升幅度较大的攻击牌（看 rules_text / resolved_rules_text / dynamic_values，优先伤害增幅大、多段攻击、核心输出牌），不要升功能性弱或已够用的牌。"
+      },
+      {
+        "id": "later_rest_upgrade_priority",
+        "title": "后续火堆升级过牌/加费或防御",
+        "weight": "最高",
+        "description": "第一个火堆之后的休息点，血量≥20 且选 SMITH 时：优先升级过牌/加费，或质变升级（易伤/虚弱/力量等状态、多段、combo 核心）。易伤/虚弱/增益按实际提升幅度综合评分，不要只因 +3 伤害就升打击/防御。"
+      },
+      {
+        "id": "heal_vs_upgrade",
+        "title": "回血还是升级",
+        "weight": "高",
+        "description": "血量在 20 及以上时：血量仍偏低（20–40）倾向 HEAL；血量安全则用 SMITH，并按「第一个火堆升攻击 / 后续火堆升过牌加费或防御」规则选牌。"
+      }
+    ],
+    "CHEST": [
+      {
+        "id": "chest_auto_flow",
+        "title": "宝箱房由程序自动处理",
+        "weight": "最高",
+        "description": "CHEST 界面由程序自动：open_chest → choose_treasure_relic（优先高稀有度遗物）→ proceed 离开。"
+      },
+      {
+        "id": "chest_relic",
+        "title": "宝箱遗物",
+        "weight": "最高",
+        "description": "宝箱房流程：open_chest → choose_treasure_relic 选遗物 → proceed 离开。"
+      }
+    ]
+  }
+}

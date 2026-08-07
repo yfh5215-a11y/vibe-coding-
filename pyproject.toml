@@ -1,0 +1,20 @@
+[project]
+name = "sts2-strategy-engine"
+version = "0.1.0"
+description = "杀戮尖塔2 游戏策略引擎"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.40.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.scripts]
+sts2-run = "main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
